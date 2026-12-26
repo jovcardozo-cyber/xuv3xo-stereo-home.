@@ -1,0 +1,13 @@
+- name: Extract project ZIP
+  run: unzip -o xuv3xo-stereo-home-android-v2.2.zip
+
+- name: Build Debug APK
+  working-directory: xuv3xo-stereo-home-v2.2
+  run: gradle assembleDebug --no-daemon --stacktrace
+
+- name: Upload XUV3XO-Stereo-Home-APK
+  uses: actions/upload-artifact@v4
+  with:
+    name: XUV3XO-Stereo-Home-APK
+    path: xuv3xo-stereo-home-v2.2/app/build/outputs/apk/debug/app-debug.apk
+    if-no-files-found: error
