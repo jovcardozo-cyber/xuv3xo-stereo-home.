@@ -1,13 +1,45 @@
- name: Extract project ZIP
-run: unzip -o xuv3xo-stereo-home-android-v2.2.zip
+ name: Build XUV 3XO Stereo Home APK v2.2
 
-name: Build Debug APK
-working-directory: xuv3xo-stereo-home-v2.2
-run: gradle assembleDebug --no-daemon --stacktrace
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
 
-name: Upload XUV3XO-Stereo-Home-APK
-uses: actions/upload-artifact@v4
-with:
-name: XUV3XO-Stereo-Home-APK
-path: xuv3xo-stereo-home-v2.2/app/build/outputs/apk/debug/app-debug.apk
-if-no-files-found: error
+jobs:
+  build-debug-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Extract project ZIP
+        run: unzip -o xuv3xo-stereo-home-android-v2.2.zip
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android 34 SDK platform and build-tools
+        run: (yes || true) | sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.7'
+          cache-provider: basic
+
+      - name: Build Debug APK
+        working-directory: xuv3xo-stereo-home-v2.2
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Upload app-debug.apk
+        uses: actions/upload-artifact@v7
+        with:
+          path: xuv3xo-stereo-home-v2.2/app/build/outputs/apk/debug/app-debug.apk
+          archive: false
+          if-no-files-found: error
