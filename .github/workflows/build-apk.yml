@@ -30,6 +30,14 @@ jobs:
       - name: Extract project ZIP
         run: unzip -o xuv3xo-stereo-home-android-v2.4.zip
 
+      - name: Fix missing launcher icons
+        working-directory: xuv3xo-stereo-home-v2.4
+        run: |
+          sed -i 's/@mipmap\/ic_launcher_round/@android:drawable\/sym_def_app_icon/g' app/src/main/AndroidManifest.xml
+          sed -i 's/@mipmap\/ic_launcher/@android:drawable\/sym_def_app_icon/g' app/src/main/AndroidManifest.xml
+          sed -i 's/R\.mipmap\.ic_launcher/android.R.drawable.sym_def_app_icon/g' app/src/main/java/com/xuv3xo/stereohome/ReminderReceiver.java
+          sed -i 's/R\.mipmap\.ic_launcher/android.R.drawable.sym_def_app_icon/g' app/src/main/java/com/xuv3xo/stereohome/GlobalGestureService.java
+
       - name: Build Debug APK
         working-directory: xuv3xo-stereo-home-v2.4
         run: |
