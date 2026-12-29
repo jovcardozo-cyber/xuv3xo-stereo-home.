@@ -1,4 +1,14 @@
-name: Build XUV 3XO Stereo Home v2.4 APK
+import os, zipfile
+
+v24_dir = "xuv3xo-stereo-home-v2.4"
+if not os.path.exists(v24_dir):
+    raise RuntimeError(f"{v24_dir} not found!")
+
+# 1. Create the .github/workflows/build-apk.yml file inside the project
+wf_dir = os.path.join(v24_dir, ".github/workflows")
+os.makedirs(wf_dir, exist_ok=True)
+
+wf_content = """name: Build XUV 3XO Stereo Home v2.4 APK
 
 on:
   workflow_dispatch:
@@ -38,10 +48,10 @@ jobs:
             cp ../icon.png app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
             cp ../icon.png app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
           else
-            sed -i 's/@mipmap\/ic_launcher_round/@android:drawable\/sym_def_app_icon/g' app/src/main/AndroidManifest.xml
-            sed -i 's/@mipmap\/ic_launcher/@android:drawable\/sym_def_app_icon/g' app/src/main/AndroidManifest.xml
-            sed -i 's/R\.mipmap\.ic_launcher/android.R.drawable.sym_def_app_icon/g' app/src/main/java/com/xuv3xo/stereohome/ReminderReceiver.java
-            sed -i 's/R\.mipmap\.ic_launcher/android.R.drawable.sym_def_app_icon/g' app/src/main/java/com/xuv3xo/stereohome/GlobalGestureService.java
+            sed -i 's/@mipmap\\/ic_launcher_round/@android:drawable\\/sym_def_app_icon/g' app/src/main/AndroidManifest.xml
+            sed -i 's/@mipmap\\/ic_launcher/@android:drawable\\/sym_def_app_icon/g' app/src/main/AndroidManifest.xml
+            sed -i 's/R\\.mipmap\\.ic_launcher/android.R.drawable.sym_def_app_icon/g' app/src/main/java/com/xuv3xo/stereohome/ReminderReceiver.java
+            sed -i 's/R\\.mipmap\\.ic_launcher/android.R.drawable.sym_def_app_icon/g' app/src/main/java/com/xuv3xo/stereohome/GlobalGestureService.java
           fi
           if [ -f "../revx_m.png" ]; then
             cp ../revx_m.png app/src/main/assets/revx_m.png
@@ -59,3 +69,28 @@ jobs:
           name: xuv3xo-stereo-home-v2.4-debug
           path: xuv3xo-stereo-home-v2.4/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+"""
+
+# Save standalone workflow file for direct download
+with open("build-apk.yml", "w", encoding="utf-8") as f:
+    f.write(wf_content)
+
+# Also save inside xuv3xo-stereo-home-v2.4/.github/workflows/build-apk.yml
+with open(os.path.join(wf_dir, "build-apk.yml"), "w", encoding="utf-8") as f:
+    f.write(wf_content)
+
+# Rebuild xuv3xo-stereo-home-android-v2.4.zip with the workflow included
+zip_name = "xuv3xo-stereo-home-android-v2.4.zip"
+if os.path.exists(zip_name):
+    os.remove(zip_name)
+
+count = 0
+with zipfile.ZipFile(zip_name, "w", zipfile.ZIP_DEFLATED) as zf:
+    for r, d, fs in os.walk(v24_dir):
+        for fn in sorted(fs):
+            full = os.path.join(r, fn)
+            zf.write(full, os.path.relpath(full, "."))
+            count += 1
+
+print(f"Created build-apk.yml ({os.path.getsize('build-apk.yml'):,} B)")
+print(f"Rebuilt {zip_name}: {os.path.getsize(zip_name):,} B ({count} files)")
