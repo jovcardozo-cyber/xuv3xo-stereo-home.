@@ -1,4 +1,4 @@
-name: Build XUV 3XO Stereo Home v2.4 APK
+name: Build XUV 3XO Stereo Home v2.4 (1280x480) APK
 
 on:
   workflow_dispatch:
@@ -28,17 +28,22 @@ jobs:
           gradle-version: "8.7"
 
       - name: Extract project ZIP
-        run: unzip -o xuv3xo-stereo-home-android-v2.4.zip
+        run: |
+          ZIP_FILE="$(ls -1 *.zip | head -n 1)"
+          echo "Extracting: $ZIP_FILE"
+          unzip -o "$ZIP_FILE"
 
       - name: Build Debug APK
-        working-directory: xuv3xo-stereo-home-v2.4
         run: |
+          GRADLE_DIR="$(dirname "$(find . -name 'settings.gradle.kts' -o -name 'settings.gradle' | head -n 1)")"
+          echo "Project root: $GRADLE_DIR"
+          cd "$GRADLE_DIR"
           echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > local.properties
           gradle assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
         with:
-          name: xuv3xo-stereo-home-v2.4-debug
-          path: xuv3xo-stereo-home-v2.4/app/build/outputs/apk/debug/app-debug.apk
+          name: xuv3xo-stereo-home-v2.4-1280x480-debug
+          path: "**/app-debug.apk"
           if-no-files-found: error
